@@ -85,7 +85,8 @@ def 분석하고_출력하기(남김, 설정):
     표_찍기("분류별 합계", {k: v[0] for k, v in 묶음.items()}, 단위)
     표_찍기("분류별 건수", {k: v[1] for k, v in 묶음.items()}, "건")
     표_찍기("분류별 최댓값", {k: v[2] for k, v in 묶음.items()}, 단위)
-
+    묶음 = 묶기(남김)
+   
     print()
     if len(남김) > 0:
         전체합 = 0
@@ -94,7 +95,15 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
-        
+
+def 내보내기(합계, 경로="결과.csv"):
+    """분류별 합계를 새 CSV 파일로 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계"])
+        for 분류, 값 in sorted(합계.items(), key=lambda x: -x[1]):
+            쓰기.writerow([분류, 값])     
+
 def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
@@ -109,6 +118,9 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    묶음 = 묶기(남김)
+    내보내기({k: v[0] for k, v in 묶음.items()})
+    print("결과.csv 저장 완료")
 
 
 if __name__ == "__main__":
